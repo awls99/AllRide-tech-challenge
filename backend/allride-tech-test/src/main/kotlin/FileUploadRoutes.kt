@@ -1,0 +1,39 @@
+package com.allride.arthur
+
+import com.allride.arthur.infrastructure.messaging.RabbitPublisher
+import io.ktor.server.routing.*
+import io.ktor.server.request.*
+import io.ktor.server.response.*
+import io.ktor.http.content.*
+import io.ktor.utils.io.jvm.javaio.copyTo
+import java.io.File
+
+fun Route.fileUploadRoutes() {
+
+    val rabbitHandler = RabbitPublisher()
+
+    post("/files/upload") {
+        val multipart = call.receiveMultipart()
+        var savedFilePath: String? = null
+
+        multipart.forEachPart { part ->
+            when (part) {
+                is PartData.FileItem -> {
+                    val originalFilename = part.originalFileName ?: "uploaded.csv"
+                    val targetFile = File("/tmp/$originalFilename")
+                    part.provider().copyTo(out=targetFile.outputStream())
+                    savedFilePath = targetFile.absolutePath
+                }
+                else -> Unit
+            }
+            part.dispose()
+        }
+
+        if (savedFilePath == null) {
+            call.respondText("No file uploaded", status = io.ktor.http.HttpStatusCode.BadRequest)
+        } else {
+            rabbitHandler.publish("""{"path": "$savedFilePath"}""")
+            call.respond(io.ktor.http.HttpStatusCode.Accepted)
+        }
+    }
+}
