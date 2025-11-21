@@ -1,6 +1,6 @@
 ktor:
   application:
     modules:
-      - com.allride.arthur.ApplicationKt.module
+      - com.allride.arthur.ApplicationKt.main
   deployment:
     port: 8080
