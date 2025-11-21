@@ -1,4 +1,4 @@
-rootProject.name = "allride-tech-test"
+rootProject.name = "backend"
 
 dependencyResolutionManagement {
     repositories {
