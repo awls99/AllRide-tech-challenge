@@ -1,16 +1,17 @@
 package com.allride.arthur
 
-import com.allride.arthur.infrastructure.messaging.RabbitPublisher
+import com.allride.arthur.domain.events.FileEventPublisher
 import io.ktor.server.routing.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.http.content.*
 import io.ktor.utils.io.jvm.javaio.copyTo
+import org.koin.ktor.ext.inject
 import java.io.File
 
 fun Route.fileUploadRoutes() {
 
-    val rabbitHandler = RabbitPublisher()
+    val publisher by inject<FileEventPublisher>()
 
     post("/files/upload") {
         val multipart = call.receiveMultipart()
@@ -32,7 +33,7 @@ fun Route.fileUploadRoutes() {
         if (savedFilePath == null) {
             call.respondText("No file uploaded", status = io.ktor.http.HttpStatusCode.BadRequest)
         } else {
-            rabbitHandler.publish("""{"path": "$savedFilePath"}""")
+            publisher.publish("""{"path": "$savedFilePath"}""")
             call.respond(io.ktor.http.HttpStatusCode.Accepted)
         }
     }
