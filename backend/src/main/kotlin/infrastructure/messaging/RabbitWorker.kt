@@ -10,12 +10,10 @@ import java.io.File
 data class FileUploadedEvent(val path: String)
 
 class RabbitWorker(
-    private val host: String = "localhost",
+    private val factory: ConnectionFactory,
     private val queueName: String = "file_uploaded"
 ) {
-
-    private val factory = ConnectionFactory().apply { this.host = host }
-
+    
     fun start() {
         val connection = factory.newConnection()
         val channel = connection.createChannel()

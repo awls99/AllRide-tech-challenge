@@ -43,9 +43,7 @@ been any benefit *to this particular* use case to do, so I went with something I
 read the docs of a tool is a great reason to use them sometimes. Kotlin coroutines or something in those lines was an 
 alternative, but since the exercise mentioned the usage of GPC I thought using an actual queue system would be preferred.
 
-I ran out of time before adding tests to the Worker, I realised the mistake of stubbing my own published class, but not 
-adding the RabbitMQ connection to the DI - with that I could have properly tested the Worker (and publishing) class.
-Another thing I ran out of time for was creating a docker compose file to setup everything.
+I ran out of time before adding tests to the Worker and creating a docker compose file to setup everything.
 
 Finally, I must admit I had trouble with DDD in such small scope.
 
@@ -60,4 +58,4 @@ Finally, I must admit I had trouble with DDD in such small scope.
 This is a very simple front end, started with `npx create-react-app my-app --template typescript` and because anytime I
 do a frontend from scratch it looks horrible, so I asked Claude to make this, gave it instructions so it would build a 
 maintainable frontend app, using an AI agent to bootstrap react pages has been great for the UI/UX challenged people 
-like me - I still had to fix a few of Claude's mistakes.
+like myself - I still had to fix a few of Claude's mistakes.

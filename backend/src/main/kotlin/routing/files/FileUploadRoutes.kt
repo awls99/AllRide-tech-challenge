@@ -1,6 +1,7 @@
-package com.allride.arthur
+package com.allride.arthur.routing.files
 
 import com.allride.arthur.domain.events.FileEventPublisher
+import io.ktor.http.HttpStatusCode
 import io.ktor.server.routing.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
@@ -31,10 +32,10 @@ fun Route.fileUploadRoutes() {
         }
 
         if (savedFilePath == null) {
-            call.respondText("No file uploaded", status = io.ktor.http.HttpStatusCode.BadRequest)
+            call.respondText("No file uploaded", status = HttpStatusCode.BadRequest)
         } else {
             publisher.publish("""{"path": "$savedFilePath"}""")
-            call.respond(io.ktor.http.HttpStatusCode.Accepted)
+            call.respond(HttpStatusCode.Accepted)
         }
     }
 }

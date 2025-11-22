@@ -1,6 +1,7 @@
 import com.allride.arthur.domain.events.FileEventPublisher
 import com.allride.arthur.injection.appModule
 import com.allride.arthur.module
+import com.rabbitmq.client.ConnectionFactory
 import io.ktor.client.request.*
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
@@ -17,7 +18,7 @@ class FileUploadRouteTest : KoinTest {
     @Test
     fun `happy path upload triggers event publish`() = testApplication {
 
-        val fakePublisher = FakePublisher()
+        val fakeFactory = FakeConnectionFactory()
 
         application {
             install(Koin) {
@@ -25,7 +26,7 @@ class FileUploadRouteTest : KoinTest {
                     appModule,
 
                     module {
-                        single<FileEventPublisher>() { fakePublisher }
+                        single<ConnectionFactory>() { fakeFactory }
                     }
                 )
             }
@@ -59,17 +60,17 @@ class FileUploadRouteTest : KoinTest {
         }
 
         assertEquals(HttpStatusCode.Accepted, response.status)
-        assertEquals(1, fakePublisher.publishedMessages.size)
+        assertEquals(1, fakeFactory.published.size)
 
-        val message = fakePublisher.publishedMessages.first()
-        assertTrue(message.contains("path"))
-        assertTrue(message.contains("users.csv"))
+        val (queue, filename) = fakeFactory.published.first()
+        assertTrue(queue.contains("file_uploaded"))
+        assertTrue(filename.decodeToString().contains("users.csv"))
     }
 
     @Test
     fun `No file is sent, no event is published`() = testApplication {
 
-        val fakePublisher = FakePublisher()
+        val fakeFactory = FakeConnectionFactory()
 
         application {
             install(Koin) {
@@ -77,7 +78,7 @@ class FileUploadRouteTest : KoinTest {
                     appModule,
 
                     module {
-                        single<FileEventPublisher>() { fakePublisher }
+                        single<ConnectionFactory>() { fakeFactory }
                     }
                 )
             }
@@ -107,6 +108,6 @@ class FileUploadRouteTest : KoinTest {
         }
 
         assertEquals(HttpStatusCode.BadRequest, response.status)
-        assertEquals(0, fakePublisher.publishedMessages.size)
+        assertEquals(0, fakeFactory.published.size)
     }
 }
